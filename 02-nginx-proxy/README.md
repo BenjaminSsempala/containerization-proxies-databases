@@ -4,7 +4,7 @@ An Nginx container that receives requests on port 8080 and forwards them to the 
 
 ```
 browser ──:8080──▶ [ nginx-proxy ] ──http://flask-app:5000──▶ [ flask-app ]
-                   └──────────── network: lab-net ────────────┘
+                   └──────────── network: app-net ────────────┘
 ```
 
 ## Files
@@ -32,7 +32,7 @@ http {
 
 - `listen 80` is the port Nginx uses inside its container. It is published as 8080 on the host.
 - `location /` matches every path, and `proxy_pass` sends the request on to the Flask container.
-- `flask-app` is the Flask container's name. Both containers are on the `lab-net` network, where Docker's built-in DNS resolves container names to their IP addresses.
+- `flask-app` is the Flask container's name. Both containers are on the `app-net` network, where Docker's built-in DNS resolves container names to their IP addresses.
 
 ## Problem: `host.docker.internal` does not resolve on Linux
 
@@ -53,8 +53,8 @@ The Flask container from Part 1 must already be running as `flask-app`.
 Create a network and connect the Flask container to it:
 
 ```bash
-docker network create lab-net
-docker network connect lab-net flask-app
+docker network create app-net
+docker network connect app-net flask-app
 ```
 
 Build the Nginx image:
@@ -66,7 +66,7 @@ docker build -t nginx-proxy .
 Run it on the same network, publishing port 8080:
 
 ```bash
-docker run -d -p 8080:80 --name nginx-proxy --network lab-net nginx-proxy
+docker run -d -p 8080:80 --name nginx-proxy --network app-net nginx-proxy
 ```
 
 The network is set with `docker run` rather than in the Dockerfile. A Dockerfile describes what is inside the image; networks, ports and names are decided when a container is started.
@@ -96,5 +96,5 @@ The app is reachable through the proxy at http://localhost:8080:
 
 ```bash
 docker rm -f nginx-proxy flask-app
-docker network rm lab-net
+docker network rm app-net
 ```
