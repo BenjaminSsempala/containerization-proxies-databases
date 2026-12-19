@@ -38,12 +38,12 @@ cd 01-dockerfile
 docker build -t flask-app .
 
 docker run -d -p 5000:5000 --name flask-app flask-app
-docker network create lab-net
-docker network connect lab-net flask-app
+docker network create app-net
+docker network connect app-net flask-app
 
 cd ../02-nginx-proxy
 docker build -t nginx-proxy .
-docker run -d -p 8080:80 --name nginx-proxy --network lab-net nginx-proxy
+docker run -d -p 8080:80 --name nginx-proxy --network app-net nginx-proxy
 curl http://localhost:8080
 ```
 
